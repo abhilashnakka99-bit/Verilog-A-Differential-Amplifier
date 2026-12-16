@@ -1,0 +1,42 @@
+Differential Amplifier AC Testbench
+
+ground 0
+
+// Load Verilog-A model
+load "diffamp.va"
+
+// Define device models
+model diffamp diffamp
+model vsource vsource
+
+// Testbench
+subckt diffamp_ac()
+
+    // Positive input: 0.9V DC and 1mV AC
+    vinp (inp 0) vsource type="dc" dc=0.9 mag=1m
+
+    // Negative input: 0.9V DC
+    vinn (inn 0) vsource type="dc" dc=0.9 mag=0
+
+    // Differential amplifier
+    amp1 (inp inn out 0) diffamp gain=100 fp=100k rout=1k vcm=0.9 vmin=0.1 vmax=1.7
+
+ends
+
+control
+    abort always
+
+    elaborate circuit("diffamp_ac")
+
+    print hierarchy
+    print nodes
+
+    save (default)
+
+    // DC operating point
+    analysis op1 op
+
+    // AC frequency response
+    analysis ac1 ac from=1 to=100Meg mode="dec" points=20
+
+endc
