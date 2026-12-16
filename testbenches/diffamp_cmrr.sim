@@ -22,9 +22,6 @@ control
 
     elaborate circuit("diffamp_cmrr")
 
-    print hierarchy
-    print nodes
-
     save (default)
 
     analysis cmrr_op op
