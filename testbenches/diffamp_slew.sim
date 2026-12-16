@@ -1,0 +1,33 @@
+Differential Amplifier Slew Rate Testbench
+
+ground 0
+
+load "diffamp.va"
+
+model diffamp diffamp
+model vsource vsource
+
+subckt diffamp_slew()
+
+    vinp (inp 0) vsource type="pulse" val0=0.9 val1=0.908 delay=10u rise=0.1u fall=0.1u width=30u period=60u
+
+    vinn (inn 0) vsource type="dc" dc=0.9
+
+    amp1 (inp inn out 0) diffamp gain=100 fp=100k rout=1k vcm=0.9 vmin=0.1 vmax=1.7 sr=100k
+
+ends
+
+control
+
+    abort always
+
+    elaborate circuit("diffamp_slew")
+
+    print hierarchy
+    print nodes
+
+    save (default)
+
+    analysis slew_tran tran step=0.1u stop=60u maxstep=0.1u
+
+endc
