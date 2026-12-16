@@ -1,17 +1,31 @@
 import sys
 
-sys.path.insert(0, "/foss/tools/vacask/lib/vacask/python")
+# Locate VACASK's Python raw-file reader
+sys.path.insert(
+    0,
+    "/foss/tools/vacask/lib/vacask/python"
+)
+
 from rawfile import rawread
 
-data = rawread("tran1.raw").get()
+# Read transient simulation results
+result = rawread("tran1.raw")
+data = result.get()
 
-print("Analysis:", getattr(data, "plotname", "transient"))
+# Display information
+print("Analysis:", data.plotname)
 print("Variables:", data.names)
 print("Total data points:", data.data.shape[0])
 
-indices = sorted({0, data.data.shape[0] // 2, data.data.shape[0] - 1})
+# Inspect selected data points
+indices = [
+    0,
+    data.data.shape[0] // 2,
+    data.data.shape[0] - 1
+]
 
-for row in indices:
-    print(f"\nData point: {row}")
-    for column, name in enumerate(data.names):
-        print(f"{name} = {data.data[row, column]}")
+for i in indices:
+    print("\nData point:", i)
+
+    for j, name in enumerate(data.names):
+        print(name, "=", data.data[i, j])
