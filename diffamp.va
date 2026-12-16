@@ -1,5 +1,5 @@
-`include "constants.vams"
-`include "disciplines.vams"
+include "constants.vams"
+include "disciplines.vams"
 
 module diffamp(INP, INN, OUT, VSS);
 
@@ -36,22 +36,22 @@ module diffamp(INP, INN, OUT, VSS);
 
     analog begin
 
-        // Dominant-pole time constant and equivalent compensation capacitance
+        // Dominant-pole time constant
         tau = 1.0 / (2.0 * 3.141592653589793 * fp);
         cdom = tau / rout;
 
         // Input common-mode voltage
-        vin_cm = 0.5 * (V(INP, VSS) + V(INN, VSS));
+        vin_cm = 0.5 * (V(INP,VSS) + V(INN,VSS));
 
-        // Common-mode gain from the specified linear CMRR ratio
+        // Common-mode gain
         gain_cm = gain / cmrr_lin;
 
-        // Differential-mode and common-mode contributions
+        // Differential and common-mode amplification
         vtarget = vcm
                 + gain * (V(in_diff) + vos)
                 + gain_cm * (vin_cm - vcm_ref);
 
-        // Output voltage limiting
+        // Output voltage saturation
         if (vtarget > vmax)
             vtarget = vmax;
         else if (vtarget < vmin)
@@ -62,7 +62,7 @@ module diffamp(INP, INN, OUT, VSS);
             (vtarget - V(out_branch)) / (sr * tau)
         );
 
-        // Dominant-pole output dynamics with slew-rate limiting
+        // Output dynamics
         I(out_branch) <+
             cdom * ddt(V(out_branch))
             - cdom * slew_cmd;
