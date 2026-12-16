@@ -1,5 +1,5 @@
-include "constants.vams"
-include "disciplines.vams"
+`include "constants.vams"
+`include "disciplines.vams"
 
 module diffamp(INP, INN, OUT, VSS);
 
