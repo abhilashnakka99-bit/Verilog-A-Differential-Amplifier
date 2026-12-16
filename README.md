@@ -2,42 +2,40 @@
 
 A parameterized behavioural differential-amplifier model written in Verilog-A and simulated with OpenVAF and VACASK.
 
-> **Scope:** This is a behavioural analog model. It is not a transistor-level CMOS implementation and does not include MOSFET sizing, custom layout, DRC, or LVS.
+> **Scope:** This is a behavioural analog model, not a transistor-level CMOS implementation. It does not contain MOSFET sizing, transistor-level schematics, custom layout, DRC, or LVS.
 
 ## Features
 
 - Differential-mode gain with a dominant-pole response
 - Finite output resistance
-- Output voltage limiting
+- Output voltage saturation
 - Input-referred offset voltage
-- Common-mode feedthrough / finite CMRR
+- Finite common-mode rejection ratio (CMRR)
 - Slew-rate limiting
-- VACASK DC, AC, and transient analyses
-- Python post-processing for Bode and transient plots
+- VACASK operating-point, AC, and transient testbenches
+- Python scripts for analysing raw simulation data and generating plots
 
 ## Toolchain
 
 - Verilog-A
-- OpenVAF compiler
-- VACASK analog simulator
+- OpenVAF
+- VACASK
 - Python 3, NumPy, Matplotlib
 
-## Design parameters used in the testbenches
+## Model parameters
 
-| Parameter | Nominal/test value |
+| Parameter | Default / configured value |
 |---|---:|
 | Differential gain | 100 V/V |
 | Dominant pole | 100 kHz |
 | Output resistance | 1 kΩ |
-| Output common-mode reference | 0.9 V |
+| Output reference | 0.9 V |
 | Output limits | 0.1 V to 1.7 V |
-| CMRR test ratio | 10,000 (80 dB) |
-| Input-offset test | 1 mV |
-| Slew-rate test setting | 0.1 V/µs |
+| Input-referred offset | 0 V default; 1 mV in offset test |
+| Linear CMRR ratio | 10,000 in CMRR test (80 dB) |
+| Slew rate | 1 V/µs default; 0.1 V/µs in slew test |
 
-The model's default slew-rate parameter is 1 V/µs; the slew-rate testbench overrides it to 0.1 V/µs.
-
-## Repository contents
+## Repository structure
 
 ```text
 .
@@ -45,11 +43,12 @@ The model's default slew-rate parameter is 1 V/µs; the slew-rate testbench over
 ├── .gitignore
 ├── diffamp.va
 ├── testbenches/
-│   ├── README.md
+│   ├── diffamp_ac.sim
 │   ├── diffamp_tran.sim
 │   ├── diffamp_offset.sim
 │   ├── diffamp_cmrr.sim
-│   └── diffamp_slew.sim
+│   ├── diffamp_slew.sim
+│   └── README.md
 ├── scripts/
 │   ├── plot_bode.py
 │   ├── plot_tran.py
@@ -59,46 +58,40 @@ The model's default slew-rate parameter is 1 V/µs; the slew-rate testbench over
     └── README.md
 ```
 
-The validated original `diffamp_ac.sim` deck has not yet been added because its exact local file contents were not available through the GitHub connection. Likewise, the generated PNG plots and VACASK `.raw` files remain in the local WSL/Docker environment and are not included in this repository yet.
+## Simulation workflow
 
-## Simulation flow
+1. Compile `diffamp.va` with OpenVAF to produce the simulator model.
+2. Run the VACASK decks in `testbenches/`.
+3. Run the corresponding Python analysis scripts in `scripts/` from a working directory containing the generated `.raw` files.
 
-1. Compile the Verilog-A model using OpenVAF.
-2. Run the VACASK testbenches for AC, transient, offset, CMRR, and slew-rate analyses.
-3. Use the Python scripts to inspect simulation outputs and generate plots.
-
-The Python scripts expect to run from a project working directory containing the corresponding VACASK `.raw` output files, and they use the VACASK raw-file reader installed at:
+The scripts currently locate VACASK's `rawfile` reader at:
 
 ```text
 /foss/tools/vacask/lib/vacask/python
 ```
 
-Adjust this path if your EDA environment uses a different installation location.
+Change this path when running in a different installation.
 
-## Verification results reported during development
+## Testbench conditions
 
-| Check | Reported result |
-|---|---:|
-| Low-frequency gain | approximately 100 V/V (40 dB) |
-| Dominant pole | approximately 100 kHz |
-| Unity-gain frequency | approximately 10 MHz |
-| 10 kHz, 1 mV transient input | approximately 99.5 mV output amplitude |
-| Phase difference at 10 kHz | approximately −5.71° |
-| Input-offset test (1 mV) | approximately 1.0 V output |
-| CMRR test | approximately 80 dB |
-| Slew-rate test | approximately 0.1 V/µs |
+- **AC:** 1 mV differential AC input, swept from 1 Hz to 100 MHz.
+- **Transient:** 10 kHz sine input with an actual amplitude setting of 8 mV.
+- **Offset:** 1 mV input-referred offset with both input pins at 0.9 V.
+- **CMRR:** Both input pins at 0.91 V and `cmrr_lin=10000`.
+- **Slew rate:** 0.9 V to 0.908 V pulse, with `sr=100k` (0.1 V/µs).
 
-These are measurements reported during the development session. The original AC deck and local raw data have not yet been committed, so these values are not currently independently reproducible from this repository alone. Re-run the original validated decks and scripts after adding the missing local artifacts.
+**Transient test note:** The comment in `diffamp_tran.sim` says 1 mV, but its active source parameter is `ampl=8m`. At this input level, the output approaches the 0.1 V and 1.7 V limits. The included transient plot is therefore a large-signal/saturation illustration, not a small-signal gain plot.
 
-The transient testbench currently committed uses an 8 mV input amplitude, close to the model's output swing limit. For a clean small-signal sine-wave plot, use the 1 mV input condition from the earlier small-signal experiment.
+## Results
 
-## Important modelling notes
+The uploaded development archive contains Bode and transient plots, along with VACASK raw data for AC, operating point, transient, offset, CMRR, and slew-rate analyses. These are run artifacts from December 16, 2026; use the checked-in testbenches and rerun the simulations to reproduce them.
 
-- The CMRR model uses a specified linear common-mode gain derived from the configured CMRR ratio.
-- The offset testbench applies a 1 mV input-referred offset.
-- The slew-rate testbench overrides the model's default slew rate with 100 kV/s (0.1 V/µs).
-- Numerical results should be measured from the latest raw data generated by the current source and testbenches.
+The Bode plot shows approximately 40 dB low-frequency gain, a dominant pole near 100 kHz, and unity gain near 10 MHz. The transient plot is generated from the 8 mV drive condition described above.
+
+## Limitations
+
+This project models the amplifier's behaviour at the Verilog-A level. It is useful for behavioural simulation and testbench development, but it is not a transistor-level design and cannot be passed directly through a conventional RTL-to-GDS flow.
 
 ## License
 
-No license has been selected. Unless a license is added, standard copyright restrictions apply.
+No license has been selected yet. Add a license file if you intend to grant reuse or redistribution permissions.
