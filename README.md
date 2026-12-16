@@ -2,7 +2,7 @@
 
 A parameterized behavioural differential-amplifier model written in Verilog-A and simulated with OpenVAF and VACASK.
 
-> **Scope:** This repository describes a behavioural analog model. It is not a transistor-level CMOS implementation and does not include transistor sizing, custom layout, DRC, or LVS.
+> **Scope:** This is a behavioural analog model. It is not a transistor-level CMOS implementation and does not include MOSFET sizing, custom layout, DRC, or LVS.
 
 ## Features
 
@@ -12,7 +12,7 @@ A parameterized behavioural differential-amplifier model written in Verilog-A an
 - Input-referred offset voltage
 - Common-mode feedthrough / finite CMRR
 - Slew-rate limiting
-- DC operating-point, AC, and transient testbenches
+- VACASK DC, AC, and transient analyses
 - Python post-processing for Bode and transient plots
 
 ## Toolchain
@@ -35,16 +35,17 @@ A parameterized behavioural differential-amplifier model written in Verilog-A an
 | Input-offset test | 1 mV |
 | Slew-rate test setting | 0.1 V/µs |
 
-The slew-rate parameter in the model has a default value; the slew testbench overrides it to 0.1 V/µs.
+The model's default slew-rate parameter is 1 V/µs; the slew-rate testbench overrides it to 0.1 V/µs.
 
-## Repository layout
+## Repository contents
 
 ```text
 .
 ├── README.md
+├── .gitignore
 ├── diffamp.va
 ├── testbenches/
-│   ├── diffamp_ac.sim
+│   ├── README.md
 │   ├── diffamp_tran.sim
 │   ├── diffamp_offset.sim
 │   ├── diffamp_cmrr.sim
@@ -55,10 +56,10 @@ The slew-rate parameter in the model has a default value; the slew testbench ove
 │   ├── inspect_tran.py
 │   └── inspect_slew.py
 └── results/
-    ├── bode_plot.png
-    ├── transient_plot.png
-    └── (optional simulator .raw output files)
+    └── README.md
 ```
+
+The validated original `diffamp_ac.sim` deck has not yet been added because its exact local file contents were not available through the GitHub connection. Likewise, the generated PNG plots and VACASK `.raw` files remain in the local WSL/Docker environment and are not included in this repository yet.
 
 ## Simulation flow
 
@@ -66,11 +67,15 @@ The slew-rate parameter in the model has a default value; the slew testbench ove
 2. Run the VACASK testbenches for AC, transient, offset, CMRR, and slew-rate analyses.
 3. Use the Python scripts to inspect simulation outputs and generate plots.
 
-The exact commands and paths depend on the installed IIC-OSIC-TOOLS/VACASK environment. Keep generated simulator binaries (for example, `.osdi`) out of version control; retain the Verilog-A source.
+The Python scripts expect to run from a project working directory containing the corresponding VACASK `.raw` output files, and they use the VACASK raw-file reader installed at:
 
-## Verification summary
+```text
+/foss/tools/vacask/lib/vacask/python
+```
 
-The development session reported the following measured results:
+Adjust this path if your EDA environment uses a different installation location.
+
+## Verification results reported during development
 
 | Check | Reported result |
 |---|---:|
@@ -79,19 +84,21 @@ The development session reported the following measured results:
 | Unity-gain frequency | approximately 10 MHz |
 | 10 kHz, 1 mV transient input | approximately 99.5 mV output amplitude |
 | Phase difference at 10 kHz | approximately −5.71° |
-| Input offset test (1 mV) | approximately 1.0 V output |
+| Input-offset test (1 mV) | approximately 1.0 V output |
 | CMRR test | approximately 80 dB |
 | Slew-rate test | approximately 0.1 V/µs |
 
-These are reported development-session measurements. Re-run the included testbenches and analysis scripts from the checked-in source to reproduce them. Do not treat this table as a substitute for committed raw data or plots.
+These are measurements reported during the development session. The original AC deck and local raw data have not yet been committed, so these values are not currently independently reproducible from this repository alone. Re-run the original validated decks and scripts after adding the missing local artifacts.
 
-## Notes on reproducibility
+The transient testbench currently committed uses an 8 mV input amplitude, close to the model's output swing limit. For a clean small-signal sine-wave plot, use the 1 mV input condition from the earlier small-signal experiment.
 
-- The simulation testbenches and Python scripts should be committed from the actual working directory.
-- Raw `.raw` files are simulator-generated and may be environment/version dependent; include them only when useful for reproducibility.
-- The plots should be regenerated from the corresponding latest raw files.
-- Check that each plot reflects the intended test condition before publishing it.
+## Important modelling notes
+
+- The CMRR model uses a specified linear common-mode gain derived from the configured CMRR ratio.
+- The offset testbench applies a 1 mV input-referred offset.
+- The slew-rate testbench overrides the model's default slew rate with 100 kV/s (0.1 V/µs).
+- Numerical results should be measured from the latest raw data generated by the current source and testbenches.
 
 ## License
 
-No license has been selected yet. All rights reserved by default unless a license is added explicitly.
+No license has been selected. Unless a license is added, standard copyright restrictions apply.
