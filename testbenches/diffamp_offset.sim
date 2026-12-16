@@ -1,0 +1,32 @@
+Differential Amplifier Input Offset Testbench
+
+ground 0
+
+load "diffamp.va"
+
+model diffamp diffamp
+model vsource vsource
+
+subckt diffamp_offset()
+
+    vinp (inp 0) vsource type="dc" dc=0.9
+    vinn (inn 0) vsource type="dc" dc=0.9
+
+    amp1 (inp inn out 0) diffamp gain=100 fp=100k rout=1k vcm=0.9 vmin=0.1 vmax=1.7 vos=1m
+
+ends
+
+control
+
+    abort always
+
+    elaborate circuit("diffamp_offset")
+
+    print hierarchy
+    print nodes
+
+    save (default)
+
+    analysis offset_op op
+
+endc
