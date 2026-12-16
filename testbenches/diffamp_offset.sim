@@ -1,4 +1,4 @@
-Differential Amplifier Input Offset Testbench
+Differential Amplifier Offset Testbench
 
 ground 0
 
@@ -21,9 +21,6 @@ control
     abort always
 
     elaborate circuit("diffamp_offset")
-
-    print hierarchy
-    print nodes
 
     save (default)
 
