@@ -1,0 +1,72 @@
+include "constants.vams"
+include "disciplines.vams"
+
+module diffamp(INP, INN, OUT, VSS);
+
+    inout INP, INN, OUT, VSS;
+    electrical INP, INN, OUT, VSS;
+
+    branch (INP, INN) in_diff;
+    branch (OUT, VSS) out_branch;
+
+    // Differential amplifier parameters
+    (* type="instance" *) parameter real gain = 100.0;
+    (* type="instance" *) parameter real fp = 100e3;
+    (* type="instance" *) parameter real rout = 1e3;
+
+    // Output operating conditions
+    (* type="instance" *) parameter real vcm = 0.9;
+    (* type="instance" *) parameter real vmin = 0.1;
+    (* type="instance" *) parameter real vmax = 1.7;
+
+    // Input non-idealities
+    (* type="instance" *) parameter real vos = 0.0;
+    (* type="instance" *) parameter real vcm_ref = 0.9;
+    (* type="instance" *) parameter real cmrr_lin = 1e4;
+
+    // Maximum slew rate in V/s
+    (* type="instance" *) parameter real sr = 1e6;
+
+    real tau;
+    real cdom;
+    real vin_cm;
+    real gain_cm;
+    real vtarget;
+    real slew_cmd;
+
+    analog begin
+
+        // Dominant-pole time constant and equivalent compensation capacitance
+        tau = 1.0 / (2.0 * 3.141592653589793 * fp);
+        cdom = tau / rout;
+
+        // Input common-mode voltage
+        vin_cm = 0.5 * (V(INP, VSS) + V(INN, VSS));
+
+        // Common-mode gain from the specified linear CMRR ratio
+        gain_cm = gain / cmrr_lin;
+
+        // Differential-mode and common-mode contributions
+        vtarget = vcm
+                + gain * (V(in_diff) + vos)
+                + gain_cm * (vin_cm - vcm_ref);
+
+        // Output voltage limiting
+        if (vtarget > vmax)
+            vtarget = vmax;
+        else if (vtarget < vmin)
+            vtarget = vmin;
+
+        // Smooth finite slew-rate limitation
+        slew_cmd = sr * tanh(
+            (vtarget - V(out_branch)) / (sr * tau)
+        );
+
+        // Dominant-pole output dynamics with slew-rate limiting
+        I(out_branch) <+
+            cdom * ddt(V(out_branch))
+            - cdom * slew_cmd;
+
+    end
+
+endmodule
