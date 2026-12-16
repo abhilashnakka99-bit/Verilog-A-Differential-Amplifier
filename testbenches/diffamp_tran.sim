@@ -2,14 +2,17 @@ Differential Amplifier Transient Testbench
 
 ground 0
 
+// Load Verilog-A model
 load "diffamp.va"
 
+// Define models
 model diffamp diffamp
 model vsource vsource
 
+// Testbench
 subckt diffamp_tran()
 
-    // Positive input: 0.9V DC + sine wave at 10kHz
+    // Positive input: 0.9V DC + 1mV sine at 10kHz
     vinp (inp 0) vsource type="sine" dc=0.9 sinedc=0.9 ampl=8m freq=10k
 
     // Negative input: constant 0.9V
@@ -31,6 +34,7 @@ control
 
     save (default)
 
+    // Transient analysis: 300 microseconds
     analysis tran1 tran step=1u stop=300u maxstep=1u
 
 endc
