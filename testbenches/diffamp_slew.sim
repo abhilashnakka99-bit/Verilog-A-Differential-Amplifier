@@ -19,6 +19,8 @@ ends
 
 control
 
+    abort always
+
     elaborate circuit("diffamp_slew")
 
     save (default)
@@ -26,3 +28,4 @@ control
     analysis slew_tran tran step=0.1u stop=60u maxstep=0.1u
 
 endc
+
