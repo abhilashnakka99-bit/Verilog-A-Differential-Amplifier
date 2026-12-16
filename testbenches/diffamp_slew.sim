@@ -19,12 +19,7 @@ ends
 
 control
 
-    abort always
-
     elaborate circuit("diffamp_slew")
-
-    print hierarchy
-    print nodes
 
     save (default)
 
