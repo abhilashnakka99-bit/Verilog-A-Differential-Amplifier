@@ -1,12 +1,13 @@
 # Testbenches
 
-This folder contains the VACASK simulation decks for the model.
+The testbenches in this folder exercise the behavioural Verilog-A differential amplifier with VACASK.
 
-Included decks:
+| File | Analysis | Test condition |
+|---|---|---|
+| `diffamp_ac.sim` | Operating point + AC | 1 mV differential AC input, sweep from 1 Hz to 100 MHz |
+| `diffamp_tran.sim` | Transient | 10 kHz sine input, actual amplitude 8 mV, 300 µs stop time |
+| `diffamp_offset.sim` | Operating point | Equal 0.9 V inputs, 1 mV input-referred offset |
+| `diffamp_cmrr.sim` | Operating point | Equal 0.91 V inputs, CMRR ratio set to 10,000 |
+| `diffamp_slew.sim` | Transient | 0.9 V to 0.908 V pulse, configured slew rate 0.1 V/µs |
 
-- `diffamp_tran.sim` — 10 kHz transient test with an 8 mV input amplitude (near the output swing limit).
-- `diffamp_offset.sim` — DC operating point with a 1 mV input-referred offset.
-- `diffamp_cmrr.sim` — common-mode test with a linear CMRR ratio of 10,000.
-- `diffamp_slew.sim` — pulse-response test with the instance slew rate set to 100 kV/s (0.1 V/us).
-
-The original AC testbench used during the development session was not available in the conversation files when this repository was populated. Add the exact validated `diffamp_ac.sim` from the local project directory rather than substituting an unverified deck.
+**Important:** The comment in `diffamp_tran.sim` says 1 mV, but the active `ampl=8m` setting is 8 mV. The resulting output approaches the 0.1 V and 1.7 V limits. Do not use that run as a small-signal linear-gain measurement.
