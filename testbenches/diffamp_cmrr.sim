@@ -1,0 +1,32 @@
+Differential Amplifier CMRR Testbench
+
+ground 0
+
+load "diffamp.va"
+
+model diffamp diffamp
+model vsource vsource
+
+subckt diffamp_cmrr()
+
+    vinp (inp 0) vsource type="dc" dc=0.91
+    vinn (inn 0) vsource type="dc" dc=0.91
+
+    amp1 (inp inn out 0) diffamp gain=100 fp=100k rout=1k vcm=0.9 vcm_ref=0.9 cmrr_lin=10000
+
+ends
+
+control
+
+    abort always
+
+    elaborate circuit("diffamp_cmrr")
+
+    print hierarchy
+    print nodes
+
+    save (default)
+
+    analysis cmrr_op op
+
+endc
