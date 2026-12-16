@@ -1,0 +1,36 @@
+Differential Amplifier Transient Testbench
+
+ground 0
+
+load "diffamp.va"
+
+model diffamp diffamp
+model vsource vsource
+
+subckt diffamp_tran()
+
+    // Positive input: 0.9V DC + sine wave at 10kHz
+    vinp (inp 0) vsource type="sine" dc=0.9 sinedc=0.9 ampl=8m freq=10k
+
+    // Negative input: constant 0.9V
+    vinn (inn 0) vsource type="dc" dc=0.9
+
+    // Differential amplifier
+    amp1 (inp inn out 0) diffamp gain=100 fp=100k rout=1k vcm=0.9 vmin=0.1 vmax=1.7
+
+ends
+
+control
+
+    abort always
+
+    elaborate circuit("diffamp_tran")
+
+    print hierarchy
+    print nodes
+
+    save (default)
+
+    analysis tran1 tran step=1u stop=300u maxstep=1u
+
+endc
